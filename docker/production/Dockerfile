@@ -12,6 +12,7 @@ RUN { \
         echo 'opcache.validate_timestamps=0'; \
         echo 'opcache.max_accelerated_files=20000'; \
     } > /usr/local/etc/php/conf.d/opcache-prod.ini \
+    && echo 'expose_php=Off' > /usr/local/etc/php/conf.d/security.ini \
     && { \
         echo 'upload_max_filesize=25M'; \
         echo 'post_max_size=25M'; \

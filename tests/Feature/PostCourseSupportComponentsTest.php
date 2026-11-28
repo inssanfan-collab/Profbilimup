@@ -136,7 +136,7 @@ class PostCourseSupportComponentsTest extends TestCase
 
     public function test_admin_can_issue_a_post_course_reference(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Support\Facades\Storage::fake('local');
         [$assignment, $admin] = $this->completedAssignment();
 
         Livewire::actingAs($admin)

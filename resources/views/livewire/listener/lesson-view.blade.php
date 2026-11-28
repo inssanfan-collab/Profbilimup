@@ -12,7 +12,7 @@
             @endif
 
             @if ($lesson->content_html)
-                <div class="prose max-w-none">{!! $lesson->content_html !!}</div>
+                <div class="prose max-w-none">{!! $lesson->safeContentHtml() !!}</div>
             @endif
 
             @if ($files->isNotEmpty())
@@ -21,7 +21,7 @@
                     <ul class="space-y-1">
                         @foreach ($files as $file)
                             <li>
-                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($file->path) }}" target="_blank" class="text-blue-700 hover:text-blue-900 text-sm">
+                                <a href="{{ route('files.lesson', $file) }}" target="_blank" class="text-blue-700 hover:text-blue-900 text-sm">
                                     {{ $file->original_name }}
                                 </a>
                             </li>

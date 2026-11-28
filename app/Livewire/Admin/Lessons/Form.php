@@ -59,7 +59,7 @@ class Form extends Component
         ]);
 
         foreach ($this->newFiles as $file) {
-            $path = $file->store('lesson-files', 'public');
+            $path = $file->store('lesson-files', 'local');
 
             $this->lesson->files()->create([
                 'original_name' => $file->getClientOriginalName(),
@@ -77,7 +77,7 @@ class Form extends Component
     {
         abort_unless($file->lesson_id === $this->lesson->id, 403);
 
-        Storage::disk('public')->delete($file->path);
+        Storage::disk('local')->delete($file->path);
         $file->delete();
     }
 

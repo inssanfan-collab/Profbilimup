@@ -127,7 +127,7 @@ class PostCourseSupportServiceTest extends TestCase
 
     public function test_issuing_a_reference_creates_a_post_course_reference_certificate(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         [$assignment] = $this->completedAssignment();
         $service = app(PostCourseSupportService::class);
 
@@ -135,6 +135,6 @@ class PostCourseSupportServiceTest extends TestCase
 
         $this->assertSame(CertificateType::PostCourseReference, $certificate->type);
         $this->assertStringStartsWith('ПС-', $certificate->certificate_number);
-        Storage::disk('public')->assertExists($certificate->pdf_path);
+        Storage::disk('local')->assertExists($certificate->pdf_path);
     }
 }

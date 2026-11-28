@@ -87,7 +87,7 @@
 
         <x-card>
             @if ($reference)
-                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($reference->pdf_path) }}" target="_blank" class="text-blue-700 hover:text-blue-900">
+                <a href="{{ route('files.certificate', $reference) }}" target="_blank" class="text-blue-700 hover:text-blue-900">
                     {{ __('Справка выдана — скачать PDF') }}
                 </a>
             @else

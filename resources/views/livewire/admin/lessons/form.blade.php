@@ -51,7 +51,7 @@
                 <ul class="mt-2 divide-y divide-gray-100">
                     @forelse ($files as $file)
                         <li class="py-2 flex items-center justify-between text-sm">
-                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($file->path) }}" target="_blank" class="text-blue-700 hover:text-blue-900">{{ $file->original_name }}</a>
+                            <a href="{{ route('files.lesson', $file) }}" target="_blank" class="text-blue-700 hover:text-blue-900">{{ $file->original_name }}</a>
                             <button wire:click="deleteFile({{ $file->id }})" wire:confirm="{{ __('Удалить файл?') }}" type="button" class="text-red-600 hover:text-red-900">{{ __('Удалить') }}</button>
                         </li>
                     @empty

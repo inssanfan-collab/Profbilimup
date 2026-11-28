@@ -62,7 +62,7 @@
                             <td class="px-6 py-4 whitespace-nowrap">{{ $assignment->progressPercent() }}%</td>
                             <td class="px-6 py-4 whitespace-nowrap text-right">
                                 @if ($assignment->certificate)
-                                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($assignment->certificate->pdf_path) }}" target="_blank" class="text-blue-700 hover:text-blue-900">
+                                    <a href="{{ route('files.certificate', $assignment->certificate) }}" target="_blank" class="text-blue-700 hover:text-blue-900">
                                         {{ $assignment->certificate->typeLabel() }}
                                     </a>
                                 @elseif ($assignment->status !== \App\Enums\AssignmentStatus::Completed && $assignment->agreement_accepted_at)

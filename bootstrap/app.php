@@ -32,7 +32,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [SetLocale::class]);
 
-        $middleware->trustProxies(at: '*');
+        // Доверяем X-Forwarded-* только от внешнего обратного прокси, иначе клиент может
+        // подменить свой IP (обход лимита попыток входа) и хост в генерируемых ссылках.
+        $middleware->trustProxies(at: array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', '10.125.0.71')))));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

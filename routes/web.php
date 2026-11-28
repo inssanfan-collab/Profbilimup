@@ -4,6 +4,7 @@ use App\Enums\CourseStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\CertificateVerificationController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\ProtectedFileController;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\OrganizationSettings;
@@ -32,6 +33,11 @@ Route::get('dashboard', function () {
 
     return redirect()->route($user->isAdmin() || $user->isCurator() ? 'admin.dashboard' : 'listener.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('files/certificates/{certificate}', [ProtectedFileController::class, 'certificate'])->name('files.certificate');
+    Route::get('files/lesson-files/{file}', [ProtectedFileController::class, 'lessonFile'])->name('files.lesson');
+});
 
 Route::view('profile', 'profile')
     ->middleware(['auth'])

@@ -15,7 +15,7 @@
                         </p>
                     </div>
                 </div>
-                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($certificate->pdf_path) }}" target="_blank"
+                <a href="{{ route('files.certificate', $certificate) }}" target="_blank"
                     class="inline-flex items-center shrink-0 px-4 py-2.5 bg-blue-700 border border-transparent rounded-lg font-semibold text-sm text-white hover:bg-blue-800">
                     {{ __('Скачать PDF') }}
                 </a>

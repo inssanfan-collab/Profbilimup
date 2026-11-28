@@ -154,7 +154,7 @@ class CertificateService
         ]);
 
         $path = "certificates/{$certificate->certificate_number}.pdf";
-        Storage::disk('public')->put($path, $pdf->output());
+        Storage::disk('local')->put($path, $pdf->output());
 
         return $path;
     }

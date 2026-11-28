@@ -92,7 +92,7 @@ class CourseBuilderTest extends TestCase
 
     public function test_admin_can_edit_lesson_content_video_and_upload_a_file(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $admin = User::factory()->admin()->create();
         $course = Course::factory()->create(['created_by' => $admin->id]);
@@ -119,6 +119,30 @@ class CourseBuilderTest extends TestCase
 
         $file = $lesson->files()->firstOrFail();
         $this->assertSame('presentation.pdf', $file->original_name);
-        Storage::disk('public')->assertExists($file->path);
+        Storage::disk('local')->assertExists($file->path);
+    }
+    public function test_lesson_html_is_sanitized_on_save_and_render(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $course = Course::factory()->create(['created_by' => $admin->id]);
+        $module = CourseModule::factory()->for($course)->create();
+        $lesson = Lesson::factory()->for($module, 'courseModule')->create();
+
+        Livewire::actingAs($admin)
+            ->test(LessonForm::class, ['lesson' => $lesson])
+            ->set('title', 'Урок')
+            ->set('content_html', '<div>Текст <strong>жирный</strong><script>alert(1)</script><img src=x onerror=alert(2)><a href="javascript:alert(3)">ссылка</a></div>')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $html = $lesson->fresh()->content_html;
+        $this->assertStringContainsString('<strong>жирный</strong>', $html);
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringNotContainsString('onerror', $html);
+        $this->assertStringNotContainsString('javascript:', $html);
+
+        // Старые записи, сохранённые до появления очистки, очищаются при выводе.
+        \Illuminate\Support\Facades\DB::table('lessons')->where('id', $lesson->id)->update(['content_html' => '<p>ok</p><script>alert(1)</script>']);
+        $this->assertSame('<p>ok</p>', $lesson->fresh()->safeContentHtml());
     }
 }
