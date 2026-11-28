@@ -25,7 +25,8 @@ class TestBuilderTest extends TestCase
         $component = Livewire::actingAs($admin)
             ->test(TestBuilder::class, ['lesson' => $lesson])
             ->call('createTest')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee(__('Сохранить настройки'));
 
         $lesson->refresh();
         $this->assertNotNull($lesson->test);

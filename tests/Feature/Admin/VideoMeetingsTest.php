@@ -75,4 +75,19 @@ class VideoMeetingsTest extends TestCase
         $this->assertSame(VideoMeetingStatus::Ended, $meeting->fresh()->status);
         $this->assertNotNull($meeting->fresh()->ended_at);
     }
+    public function test_scheduling_fails_gracefully_when_the_video_server_cannot_be_reached_at_all(): void
+    {
+        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('Could not resolve host'));
+
+        $admin = User::factory()->admin()->create();
+        $course = Course::factory()->create(['created_by' => $admin->id]);
+
+        Livewire::actingAs($admin)
+            ->test(Index::class, ['course' => $course])
+            ->set('name', 'Встреча')
+            ->call('schedule')
+            ->assertHasErrors('name');
+
+        $this->assertSame(0, $course->videoMeetings()->count());
+    }
 }

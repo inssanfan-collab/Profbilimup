@@ -56,11 +56,15 @@ class TestBuilder extends Component
             return;
         }
 
-        Test::create([
+        $test = Test::create([
             'lesson_id' => $this->lesson->id,
             'title' => $this->lesson->title,
             'passing_score_percent' => $this->passing_score_percent,
         ]);
+
+        // Связь test уже загружена как null — обновляем её, иначе форма теста
+        // появится только после второго клика.
+        $this->lesson->setRelation('test', $test);
     }
 
     public function saveSettings(): void

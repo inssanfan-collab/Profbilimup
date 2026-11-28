@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -60,24 +61,40 @@ class VideoConferenceService
 
     public function endMeeting(string $meetingId, string $moderatorPassword): bool
     {
-        $response = $this->request('end', [
-            'meetingID' => $meetingId,
-            'password' => $moderatorPassword,
-        ]);
+        try {
+            $response = $this->request('end', [
+                'meetingID' => $meetingId,
+                'password' => $moderatorPassword,
+            ]);
+        } catch (RuntimeException) {
+            return false;
+        }
 
         return ($response['returncode'] ?? null) === 'SUCCESS';
     }
 
     public function isRunning(string $meetingId): bool
     {
-        $response = $this->request('isMeetingRunning', ['meetingID' => $meetingId]);
+        try {
+            $response = $this->request('isMeetingRunning', ['meetingID' => $meetingId]);
+        } catch (RuntimeException) {
+            return false;
+        }
 
         return ($response['returncode'] ?? null) === 'SUCCESS' && ($response['running'] ?? 'false') === 'true';
     }
 
     private function request(string $apiCallName, array $params): array
     {
-        $response = Http::timeout(10)->get($this->buildUrl($apiCallName, $params));
+        try {
+            $response = Http::timeout(10)->get($this->buildUrl($apiCallName, $params));
+        } catch (ConnectionException $e) {
+            // Сервер видеосвязи недоступен по сети (DNS, таймаут, отказ соединения):
+            // приводим к тому же исключению, что и ошибочный ответ, чтобы UI показал понятное сообщение.
+            Log::warning('video_conference.unreachable', ['call' => $apiCallName, 'message' => $e->getMessage()]);
+
+            throw new RuntimeException('Сервер видеосвязи недоступен.', previous: $e);
+        }
 
         return $this->parseXml($response->body());
     }
