@@ -28,7 +28,8 @@ class TestAttempt extends Model
 
     public function listener(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'listener_id');
+        // Удалённый слушатель остаётся в истории обучения и отчётах.
+        return $this->belongsTo(User::class, 'listener_id')->withTrashed();
     }
 
     public function answers(): HasMany

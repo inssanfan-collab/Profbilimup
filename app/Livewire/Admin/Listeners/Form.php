@@ -68,6 +68,12 @@ class Form extends Component
 
     public function save()
     {
+        if (! $this->user && User::onlyTrashed()->where('email', $this->email)->exists()) {
+            $this->addError('email', __('Этот email принадлежит удалённому аккаунту слушателя. Восстановите его в списке слушателей.'));
+
+            return;
+        }
+
         $validated = $this->validate([
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user?->id)],
             'locale' => ['required', Rule::enum(UserLocale::class)],

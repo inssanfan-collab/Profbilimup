@@ -29,16 +29,31 @@ class Index extends Component
         return UrlFacade::temporarySignedRoute('invite.accept', now()->addDays(14), ['user' => $user->id]);
     }
 
-    public function render(): View
+    /**
+     * Восстановить аккаунт слушателя, который удалил его сам (история обучения не терялась).
+     */
+    public function restore(int $userId): void
+    {
+        $listener = $this->listenersQuery()->onlyTrashed()->findOrFail($userId);
+
+        $listener->restore();
+    }
+
+    private function listenersQuery()
     {
         $courseIds = auth()->user()->scopedCourseIds();
 
-        $listeners = User::query()
+        return User::withTrashed()
             ->where('role', UserRole::Listener)
             ->when($courseIds !== null, fn ($query) => $query->whereHas(
                 'courseAssignments',
                 fn ($q) => $q->whereIn('course_id', $courseIds),
-            ))
+            ));
+    }
+
+    public function render(): View
+    {
+        $listeners = $this->listenersQuery()
             ->with('listenerProfile')
             ->when($this->search !== '', fn ($query) => $query
                 ->where(fn ($q) => $q

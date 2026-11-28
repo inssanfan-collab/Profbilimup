@@ -47,7 +47,7 @@ Route::get('settings/organization', OrganizationSettingsPage::class)->name('sett
 Route::get('analytics', AnalyticsDashboard::class)->name('analytics.index');
 Route::get('analytics/courses/{course}', CourseReport::class)->name('analytics.course');
 Route::get('analytics/courses/{course}/export', [AnalyticsExportController::class, 'courseReport'])->name('analytics.course.export');
-Route::get('analytics/listeners/{listener}', ListenerReport::class)->name('analytics.listener');
+Route::get('analytics/listeners/{listener}', ListenerReport::class)->name('analytics.listener')->withTrashed();
 
 Route::get('post-course-support', PostCourseSupportIndex::class)->name('post-course-support.index');
 Route::get('post-course-support/{assignment}', PostCourseSupportShow::class)->name('post-course-support.show');

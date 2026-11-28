@@ -19,11 +19,14 @@
                 </div>
             </x-card>
 
-            <x-card>
-                <div class="max-w-xl">
-                    <livewire:profile.delete-user-form />
-                </div>
-            </x-card>
+            {{-- Сотрудников (админов, кураторов) удаляет только администратор. --}}
+            @unless (auth()->user()->isAdmin() || auth()->user()->isCurator())
+                <x-card>
+                    <div class="max-w-xl">
+                        <livewire:profile.delete-user-form />
+                    </div>
+                </x-card>
+            @endunless
         </div>
     </div>
 </x-app-layout>

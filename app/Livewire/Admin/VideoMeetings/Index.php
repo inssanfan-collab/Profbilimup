@@ -67,7 +67,7 @@ class Index extends Component
             'starts_at' => $validated['startsAt'] !== '' ? $validated['startsAt'] : null,
         ]);
 
-        $listeners = $this->course->assignments()->with('listener')->get()->pluck('listener');
+        $listeners = $this->course->assignments()->with('listener')->get()->pluck('listener')->reject->trashed();
         Notification::send($listeners, new VideoMeetingScheduledNotification($meeting));
 
         $this->reset('startsAt');

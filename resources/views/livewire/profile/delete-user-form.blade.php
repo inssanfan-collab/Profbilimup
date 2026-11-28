@@ -13,10 +13,13 @@ new class extends Component
      */
     public function deleteUser(Logout $logout): void
     {
+        abort_if(Auth::user()->isAdmin() || Auth::user()->isCurator(), 403);
+
         $this->validate([
             'password' => ['required', 'string', 'current_password'],
         ]);
 
+        // Мягкое удаление: войти больше нельзя, но история обучения и сертификаты сохраняются.
         tap(Auth::user(), $logout(...))->delete();
 
         $this->redirect('/', navigate: true);
@@ -30,7 +33,7 @@ new class extends Component
         </h2>
 
         <p class="mt-1 text-sm text-gray-600">
-            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
+            {{ __('После удаления вы не сможете войти в личный кабинет. История обучения и выданные сертификаты сохранятся в учебном центре и останутся действительными. Перед удалением скачайте свои сертификаты.') }}
         </p>
     </header>
 
@@ -47,7 +50,7 @@ new class extends Component
             </h2>
 
             <p class="mt-1 text-sm text-gray-600">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+                {{ __('Вы больше не сможете войти в личный кабинет. История обучения и сертификаты сохранятся в учебном центре. Введите пароль, чтобы подтвердить удаление.') }}
             </p>
 
             <div class="mt-6">

@@ -45,14 +45,18 @@
                             <td class="px-6 py-4 whitespace-nowrap">{{ $listener->email }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $listener->listenerProfile?->workplace ?? '—' }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                @if ($listener->must_set_password)
+                                @if ($listener->trashed())
+                                    <x-badge color="red">{{ __('Удалён') }}</x-badge>
+                                @elseif ($listener->must_set_password)
                                     <x-badge color="amber">{{ __('Ждёт установки пароля') }}</x-badge>
                                 @else
                                     <x-badge color="green">{{ __('Активен') }}</x-badge>
                                 @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right space-x-3">
-                                @if ($listener->must_set_password)
+                                @if ($listener->trashed())
+                                    <button type="button" wire:click="restore({{ $listener->id }})" wire:confirm="{{ __('Восстановить аккаунт слушателя? Он снова сможет войти со своим прежним паролем.') }}" class="text-blue-700 hover:text-blue-900">{{ __('Восстановить') }}</button>
+                                @elseif ($listener->must_set_password)
                                     <button
                                         type="button"
                                         onclick="navigator.clipboard.writeText('{{ $this->inviteLink($listener) }}'); this.textContent = '{{ __('Скопировано') }}';"
@@ -60,7 +64,9 @@
                                     >{{ __('Копировать ссылку') }}</button>
                                 @endif
                                 <a href="{{ route('admin.analytics.listener', $listener) }}" wire:navigate class="text-blue-700 hover:text-blue-900">{{ __('Прогресс') }}</a>
-                                <a href="{{ route('admin.listeners.edit', $listener) }}" wire:navigate class="text-gray-600 hover:text-gray-900">{{ __('Редактировать') }}</a>
+                                @unless ($listener->trashed())
+                                    <a href="{{ route('admin.listeners.edit', $listener) }}" wire:navigate class="text-gray-600 hover:text-gray-900">{{ __('Редактировать') }}</a>
+                                @endunless
                             </td>
                         </tr>
                     @empty
